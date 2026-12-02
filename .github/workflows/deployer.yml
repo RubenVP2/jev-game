@@ -1,0 +1,53 @@
+# Construit le site avec le contenu du dépôt des vidéos et le publie sur Cloudflare Workers.
+# Toutes les heures : un épisode programmé apparaît dès que l'heure de sa vidéo est passée,
+# et chaque nouvel épisode poussé sur vids-for-rs arrive sans rien faire.
+name: Déployer le site
+
+on:
+  push:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: deployer
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    # un push ne déploie que depuis la branche par défaut ; ailleurs, on vérifie seulement le build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://matou-site.paulos-ruben.workers.dev' }}
+      # vids-for-rs est privé : jeton GitHub en lecture seule sur son contenu (voir README)
+      CONTENU_TOKEN: ${{ secrets.CONTENU_TOKEN }}
+      LETTRE_ACTION: ${{ vars.LETTRE_ACTION }}
+      LETTRE_CHAMP: ${{ vars.LETTRE_CHAMP }}
+      CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Vérifier les réglages
+        run: |
+          if [ -z "$CONTENU_TOKEN" ]; then
+            echo "::error::Secret CONTENU_TOKEN manquant : vids-for-rs est privé, le site ne peut pas lire les épisodes. Voir README.md."
+            exit 1
+          fi
+      - run: npm run build
+      - run: npx astro check
+      - name: Publier sur Cloudflare
+        if: github.ref_name == github.event.repository.default_branch
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Secret CLOUDFLARE_API_TOKEN manquant : site construit mais pas publié. Voir README.md."
+            exit 1
+          fi
+          npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

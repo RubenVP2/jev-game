@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // dist/ (Astro statique) servi par Cloudflare ; le petit Worker (worker/index.js) ne fait
+  // que recevoir les inscriptions à la lettre, puis passe la main aux fichiers.
+  "name": "matou-site",
+  "account_id": "3322c60b7fbc80e00402a6e6ee4760c3",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/lettre/", "/lettre"]
+  },
+  // les inscrits à la lettre (clé = adresse e-mail)
+  "kv_namespaces": [{"binding": "LETTRE", "id": "1a0a478a94cb4926a2a967123af87fe6"}]
+}

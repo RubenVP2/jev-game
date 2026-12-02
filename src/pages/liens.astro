@@ -1,0 +1,142 @@
+---
+// Page « lien en bio » : à mettre dans la bio de chaque réseau.
+// Sur Instagram, TikTok et les Shorts, les liens des légendes ne sont pas cliquables :
+// cette page donne la source de chaque vidéo, par son numéro (ancre par numéro : /liens/#065).
+import CarteArticle from '../components/CarteArticle.astro';
+import Lettre from '../components/Lettre.astro';
+import Matou from '../components/Matou.astro';
+import Reseaux from '../components/Reseaux.astro';
+import {MARQUE} from '../config';
+import Base from '../layouts/Base.astro';
+import {articles, dateLongue, diffuses} from '../lib/episodes';
+
+const dernier = (await articles())[0];
+const videos = (await diffuses()).slice(0, 14);
+const dateSource = (d: string) => dateLongue(new Date(`${d}T12:00:00Z`));
+---
+
+<Base titre="Liens" description={MARQUE.description} indexer={false}>
+  <div class="liens">
+    <Matou expression="content" class="liens-matou" decoratif />
+    <h1>Matou <mark>@matou_ai</mark></h1>
+    <p>{MARQUE.slogan}</p>
+    {
+      videos.length > 0 && (
+        <section class="sources" aria-labelledby="sources">
+          <h2 id="sources">Les sources des vidéos</h2>
+          <p class="aide">La plus récente en haut. Touche la source pour lire l'article d'origine.</p>
+          <ol>
+            {videos.map((v) => (
+              <li id={v.numero}>
+                <span class="num">#{v.numero}</span>
+                <div>
+                  {v.titre && (
+                    <p class="titre">
+                      <a href={v.lien}>{v.titre}</a>
+                    </p>
+                  )}
+                  <p class="source">
+                    Source :{' '}
+                    <a href={v.source.url} rel="noopener" target="_blank">
+                      {v.source.nom}
+                    </a>
+                    {v.source.date && <span class="date"> · {dateSource(v.source.date)}</span>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+    <Lettre source="liens" />
+    {
+      dernier && (
+        <section aria-label="Dernier article">
+          <CarteArticle article={dernier} titre="h2" />
+        </section>
+      )
+    }
+    <a class="bouton blog" href="/blog/">Tous les décryptages</a>
+    <Reseaux grand source="liens" />
+  </div>
+</Base>
+
+<style>
+  .liens {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 30rem;
+    margin: 1rem auto 0;
+    text-align: center;
+  }
+  :global(.liens-matou) {
+    width: 160px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 2rem;
+    margin: 0;
+  }
+  p {
+    font-family: var(--font-main);
+    margin: 0;
+  }
+  section {
+    text-align: left;
+  }
+  .sources h2 {
+    font-size: 1.5rem;
+    margin: 0 0 0.25rem;
+  }
+  .aide {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3.6rem 1fr;
+    gap: 0.6rem;
+    align-items: start;
+    padding: 0.6rem 0.75rem;
+    border: 2px solid var(--encre);
+    border-radius: 10px;
+    background: var(--papier);
+    scroll-margin-top: 1rem;
+  }
+  li:target {
+    background: var(--surligneur);
+  }
+  .num {
+    background: var(--surligneur);
+    padding: 0 0.3em;
+    font-family: var(--font-main);
+    font-weight: 800;
+    justify-self: start;
+  }
+  .titre {
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .titre a {
+    color: var(--encre);
+  }
+  .source {
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .date {
+    color: #6b675f;
+  }
+  .blog {
+    text-align: center;
+  }
+</style>

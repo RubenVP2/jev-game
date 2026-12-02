@@ -1,0 +1,62 @@
+---
+// Inscription à la lettre de Matou (accueil et page « lien en bio »).
+import {LETTRE} from '../config';
+
+type Props = {source: string; class?: string};
+const {source, class: classe} = Astro.props;
+const id = `courriel-${source}`;
+---
+
+<form class:list={['lettre feuille trait', classe]} method="post" action={LETTRE.action} data-entre>
+  <h2>La lettre de Matou</h2>
+  <p>Les épisodes de la semaine en version texte, avec leurs sources, dans ta boîte mail. Désinscription en un clic.</p>
+  <label for={id}>Ton adresse e-mail</label>
+  <div class="champ">
+    <input id={id} name={LETTRE.champ} type="email" required autocomplete="email" placeholder="toi@exemple.fr" />
+    <input type="hidden" name="source" value={source} />
+    <button class="bouton trait" type="submit">M'inscrire</button>
+  </div>
+  <p class="mention">Ton adresse ne sert qu'à la lettre. Jamais revendue, jamais partagée.</p>
+</form>
+
+<style>
+  .lettre {
+    text-align: left;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    margin-top: 0;
+  }
+  p {
+    font-family: var(--font-main);
+  }
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-main);
+    font-weight: 800;
+  }
+  .champ {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .champ input[type='email'] {
+    flex: 1 1 14rem;
+    min-height: 3.1rem;
+    padding: 0 1rem;
+    border: 3px solid var(--encre);
+    border-radius: 10px;
+    background: var(--papier);
+    font: inherit;
+    font-family: var(--font-main);
+    color: var(--encre);
+  }
+  .champ input::placeholder {
+    color: #6b675f;
+  }
+  .mention {
+    font-size: 0.85rem;
+    margin-bottom: 0;
+  }
+</style>
