@@ -21,11 +21,11 @@ export const RESEAUX: Reseau[] = [
   // LinkedIn : ajouter ici l'adresse de la page « Matou AI » quand elle est connue.
 ];
 
-// Créer de la valeur : chaque bloc n'apparaît que s'il est réglé (variables de build).
-// LETTRE_ACTION : l'adresse du formulaire d'inscription du service choisi (ex. Buttondown),
-// LETTRE_CHAMP : le nom du champ e-mail attendu (« email » par défaut).
-// CONTACT_EMAIL : l'adresse pour les marques et partenaires.
-export const LETTRE = process.env.LETTRE_ACTION
-  ? {action: process.env.LETTRE_ACTION, champ: process.env.LETTRE_CHAMP || 'email'}
-  : undefined;
+// Créer de la valeur.
+// La lettre : par défaut, le formulaire envoie à /lettre/, que le Worker du site enregistre
+// dans le KV « LETTRE » (worker/index.js ; export : voir README). Pour passer à un service
+// de newsletter (Buttondown, Brevo…) : LETTRE_ACTION = l'adresse de son formulaire,
+// LETTRE_CHAMP = le nom du champ e-mail attendu (« email » par défaut).
+// CONTACT_EMAIL : l'adresse pour les marques et partenaires (le bloc n'apparaît que s'il est réglé).
+export const LETTRE = {action: process.env.LETTRE_ACTION || '/lettre/', champ: process.env.LETTRE_CHAMP || 'email'};
 export const CONTACT = process.env.CONTACT_EMAIL || undefined;

@@ -7,9 +7,11 @@ import {z} from 'astro/zod';
 // Le reste (numéro, source, statut, verdict, date) vient des fichiers de l'épisode.
 const articles = defineCollection({
   loader: glob({pattern: '*/article.md', base: './contenu/episodes', generateId: ({entry}) => entry.split('/')[0]}),
+  // Les limites (titre ≤ 65, description 80 à 165) sont vérifiées dans src/lib/episodes.ts :
+  // un article hors limites est écarté avec un avertissement, au lieu de casser tout le blog.
   schema: z.object({
-    titre: z.string().max(65),
-    description: z.string().min(80).max(165),
+    titre: z.string(),
+    description: z.string(),
   }),
 });
 

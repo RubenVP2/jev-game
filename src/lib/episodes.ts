@@ -52,6 +52,13 @@ function lire<T>(dossier: string, fichier: string): T | undefined {
 
 let cache: Article[] | undefined;
 
+/** Ce qui empêche un article d'être publié (limites SEO du skill « article »), ou rien. */
+function horsLimites(titre: string, description: string): string | undefined {
+  if (titre.length > 65) return `titre de ${titre.length} caractères (65 max)`;
+  if (description.length < 80 || description.length > 165) return `description de ${description.length} caractères (80 à 165)`;
+  return undefined;
+}
+
 /** Articles en ligne, du plus récent au plus ancien. */
 export async function articles(): Promise<Article[]> {
   if (cache) return cache;
@@ -63,6 +70,11 @@ export async function articles(): Promise<Article[]> {
     if (!scenes || envoi?.statut !== 'programmé') continue;
     const date = new Date(envoi.date);
     if (date.getTime() > maintenant) continue;
+    const probleme = horsLimites(entree.data.titre, entree.data.description);
+    if (probleme) {
+      console.warn(`[articles] ${entree.id} écarté : ${probleme}. À corriger dans vids-for-rs.`);
+      continue;
+    }
     liste.push({
       id: entree.id,
       slug: scenes.slug,
@@ -81,6 +93,48 @@ export async function articles(): Promise<Article[]> {
   }
   cache = liste.sort((a, b) => b.date.getTime() - a.date.getTime());
   return cache;
+}
+
+export type Diffuse = {
+  id: string;
+  numero: string;
+  titre?: string;
+  /** l'adresse de l'article, s'il est en ligne */
+  lien?: string;
+  source: Scenes['source'];
+  date: Date;
+};
+
+let cacheDiffuses: Diffuse[] | undefined;
+
+/**
+ * Toutes les vidéos diffusées (programmées, heure passée), avec ou sans article : la page
+ * « lien en bio » y donne la source de chaque épisode, puisque les liens ne sont pas
+ * cliquables sur Instagram, TikTok et les Shorts.
+ */
+export async function diffuses(): Promise<Diffuse[]> {
+  if (cacheDiffuses) return cacheDiffuses;
+  const enLigne = new Map((await articles()).map((a) => [a.id, a]));
+  const maintenant = Date.now();
+  const liste: Diffuse[] = [];
+  for (const id of fs.readdirSync(EPISODES)) {
+    const scenes = lire<Scenes>(id, 'scenes.json');
+    const envoi = lire<Envoi>(id, 'postiz-envoi.json');
+    if (!scenes?.source?.url || envoi?.statut !== 'programmé') continue;
+    const date = new Date(envoi.date);
+    if (Number.isNaN(date.getTime()) || date.getTime() > maintenant) continue;
+    const article = enLigne.get(id);
+    liste.push({
+      id,
+      numero: String(scenes.numero).padStart(3, '0'),
+      titre: article?.titre,
+      lien: article && `/blog/${article.slug}/`,
+      source: scenes.source,
+      date,
+    });
+  }
+  cacheDiffuses = liste.sort((a, b) => b.date.getTime() - a.date.getTime());
+  return cacheDiffuses;
 }
 
 /** `==mot==` (surligneur des scènes) → <mark>, le reste échappé. */

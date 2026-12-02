@@ -7,7 +7,8 @@ import Icone from '../components/Icone.astro';
 import Matou from '../components/Matou.astro';
 import Reseaux from '../components/Reseaux.astro';
 import Tampon from '../components/Tampon.astro';
-import {CONTACT, LETTRE, MARQUE, RESEAUX} from '../config';
+import Lettre from '../components/Lettre.astro';
+import {CONTACT, MARQUE, RESEAUX} from '../config';
 import Base from '../layouts/Base.astro';
 import {articles, dateLongue, SERIES} from '../lib/episodes';
 
@@ -144,31 +145,17 @@ const site = {
     <Matou expression="sceptique" class="verdict-matou" decoratif />
   </section>
 
-  {
-    (LETTRE || CONTACT) && (
-      <section data-anime class="scene valeur" aria-label="Rester en contact">
-        {LETTRE && (
-          <form class="lettre feuille trait" method="post" action={LETTRE.action} data-entre>
-            <h2>La lettre de Matou</h2>
-            <p>Les épisodes de la semaine en version texte, dans ta boîte mail. Désinscription en un clic.</p>
-            <label for="courriel">Ton adresse e-mail</label>
-            <div class="champ">
-              <input id="courriel" name={LETTRE.champ} type="email" required autocomplete="email" placeholder="toi@exemple.fr" />
-              <button class="bouton trait" type="submit">M'inscrire</button>
-            </div>
-          </form>
-        )}
-        {CONTACT && (
-          <div class="contact">
-            <h2>Une marque, un média ?</h2>
-            <p>
-              Pour travailler avec Matou : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
-            </p>
-          </div>
-        )}
-      </section>
-    )
-  }
+  <section data-anime class="scene valeur" aria-label="Rester en contact">
+    <Lettre source="accueil" />
+    {CONTACT && (
+      <div class="contact">
+        <h2>Une marque, un média ?</h2>
+        <p>
+          Pour travailler avec Matou : <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+        </p>
+      </div>
+    )}
+  </section>
 
   <!-- Scène 6 : la fin -->
   <section id="suivre" class="scene fin" aria-labelledby="fin">
@@ -395,44 +382,15 @@ const site = {
     align-self: end;
   }
 
-  /* Valeur (si réglée) */
+  /* Valeur : la lettre, et le contact s'il est réglé */
   .valeur {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: 3rem;
     align-items: start;
   }
-  .lettre h2,
   .contact h2 {
     font-size: clamp(1.5rem, 4vw, 2rem);
-  }
-  .lettre p {
-    font-family: var(--font-main);
-  }
-  .lettre label {
-    display: block;
-    margin-bottom: 0.4rem;
-    font-family: var(--font-main);
-    font-weight: 800;
-  }
-  .champ {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .champ input {
-    flex: 1 1 14rem;
-    min-height: 3.1rem;
-    padding: 0 1rem;
-    border: 3px solid var(--encre);
-    border-radius: 10px;
-    background: var(--papier);
-    font: inherit;
-    font-family: var(--font-main);
-    color: var(--encre);
-  }
-  .champ input::placeholder {
-    color: #6b675f;
   }
   .contact p {
     font-family: var(--font-main);
